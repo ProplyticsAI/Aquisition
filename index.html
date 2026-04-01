@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Eckdatenaufnahme</title>
+  <style>
+    :root {
+      --bg: #0f1419;
+      --surface: #1a2332;
+      --border: #2d3a4d;
+      --text: #e8edf4;
+      --muted: #8b9cb3;
+      --accent: #3d8bfd;
+      --accent-hover: #5ca3ff;
+      --danger: #e85d6c;
+      --radius: 10px;
+      --font: "Segoe UI", system-ui, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: var(--font);
+      background: radial-gradient(ellipse 120% 80% at 50% -20%, #1e3a5f 0%, var(--bg) 55%);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .wrap {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 2rem 1.25rem 4rem;
+    }
+
+    header {
+      margin-bottom: 2rem;
+    }
+
+    h1 {
+      font-size: 1.75rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      margin: 0 0 0.35rem;
+    }
+
+    .lede {
+      color: var(--muted);
+      font-size: 0.95rem;
+      margin: 0;
+    }
+
+    section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem 1.35rem;
+      margin-bottom: 1.25rem;
+    }
+
+    section h2 {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin: 0 0 1rem;
+      font-weight: 600;
+    }
+
+    label {
+      display: block;
+      font-size: 0.875rem;
+      color: var(--muted);
+      margin-bottom: 0.35rem;
+    }
+
+    input[type="text"],
+    input[type="date"],
+    textarea {
+      width: 100%;
+      padding: 0.6rem 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg);
+      color: var(--text);
+      font: inherit;
+    }
+
+    input:focus,
+    textarea:focus {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+    }
+
+    textarea {
+      min-height: 72px;
+      resize: vertical;
+    }
+
+    .field {
+      margin-bottom: 1rem;
+    }
+
+    .field:last-child {
+      margin-bottom: 0;
+    }
+
+    .milestone-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 0.75rem;
+      align-items: end;
+      padding: 0.85rem 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .milestone-row:last-of-type {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .milestone-fields {
+      display: grid;
+      gap: 0.65rem;
+    }
+
+    @media (min-width: 480px) {
+      .milestone-fields {
+        grid-template-columns: 1fr 140px;
+      }
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      padding: 0.55rem 1rem;
+      border-radius: 8px;
+      font: inherit;
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      border: none;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+
+    .btn-ghost:hover {
+      color: var(--text);
+      border-color: var(--muted);
+    }
+
+    .btn-danger {
+      background: transparent;
+      color: var(--danger);
+      padding: 0.45rem 0.65rem;
+      min-height: 42px;
+    }
+
+    .btn-danger:hover {
+      background: rgba(232, 93, 108, 0.12);
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      margin-top: 1rem;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      align-items: center;
+    }
+
+    .status {
+      font-size: 0.8rem;
+      color: var(--muted);
+      min-height: 1.25rem;
+    }
+
+    .status.saved {
+      color: #6bcf8e;
+    }
+
+    #file-import {
+      position: absolute;
+      width: 0;
+      height: 0;
+      opacity: 0;
+    }
+
+    .empty-hint {
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin: 0 0 1rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>Eckdatenaufnahme</h1>
+      <p class="lede">
+        Erfassen Sie Projektname, Zeitraum und Meilensteine. Die Daten werden im Browser gespeichert und können als JSON exportiert werden.
+      </p>
+    </header>
+
+    <section aria-labelledby="projekt-heading">
+      <h2 id="projekt-heading">Projekt</h2>
+      <div class="field">
+        <label for="projektname">Projektname</label>
+        <input type="text" id="projektname" name="projektname" autocomplete="organization" placeholder="z. B. Digitalisierung Q2" />
+      </div>
+      <div class="field">
+        <label for="start">Geplanter Start</label>
+        <input type="date" id="start" name="start" />
+      </div>
+      <div class="field">
+        <label for="ende">Geplantes Ende</label>
+        <input type="date" id="ende" name="ende" />
+      </div>
+      <div class="field">
+        <label for="notizen">Notizen</label>
+        <textarea id="notizen" name="notizen" placeholder="Kurze Erläuterung oder Rahmenbedingungen …"></textarea>
+      </div>
+    </section>
+
+    <section aria-labelledby="meilensteine-heading">
+      <h2 id="meilensteine-heading">Meilensteine</h2>
+      <p class="empty-hint" id="meilenstein-hint">Fügen Sie Ecktermine mit Bezeichnung und Datum hinzu.</p>
+      <div id="meilenstein-list" role="list"></div>
+      <div class="toolbar">
+        <button type="button" class="btn btn-primary" id="add-milestone">Meilenstein hinzufügen</button>
+      </div>
+    </section>
+
+    <section aria-labelledby="daten-heading">
+      <h2 id="daten-heading">Daten</h2>
+      <div class="toolbar">
+        <button type="button" class="btn btn-ghost" id="export-btn">Als JSON exportieren</button>
+        <label class="btn btn-ghost" style="cursor: pointer">
+          JSON importieren
+          <input type="file" id="file-import" accept="application/json,.json" />
+        </label>
+      </div>
+      <p class="status" id="status" role="status" aria-live="polite"></p>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "eckdatenaufnahme-v1";
+
+      const el = {
+        projektname: document.getElementById("projektname"),
+        start: document.getElementById("start"),
+        ende: document.getElementById("ende"),
+        notizen: document.getElementById("notizen"),
+        list: document.getElementById("meilenstein-list"),
+        addBtn: document.getElementById("add-milestone"),
+        exportBtn: document.getElementById("export-btn"),
+        fileImport: document.getElementById("file-import"),
+        status: document.getElementById("status"),
+        hint: document.getElementById("meilenstein-hint"),
+      };
+
+      let state = {
+        projektname: "",
+        start: "",
+        ende: "",
+        notizen: "",
+        meilensteine: [],
+      };
+
+      let saveTimer = null;
+
+      function showStatus(msg, ok) {
+        el.status.textContent = msg;
+        el.status.classList.toggle("saved", !!ok);
+        if (msg) {
+          clearTimeout(showStatus._t);
+          showStatus._t = setTimeout(function () {
+            el.status.textContent = "";
+            el.status.classList.remove("saved");
+          }, 2500);
+        }
+      }
+
+      function load() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === "object") {
+            state.projektname = String(parsed.projektname || "");
+            state.start = String(parsed.start || "");
+            state.ende = String(parsed.ende || "");
+            state.notizen = String(parsed.notizen || "");
+            state.meilensteine = Array.isArray(parsed.meilensteine)
+              ? parsed.meilensteine.map(function (m) {
+                  return {
+                    id: m.id || uid(),
+                    bezeichnung: String(m.bezeichnung || ""),
+                    datum: String(m.datum || ""),
+                  };
+                })
+              : [];
+          }
+        } catch (e) {
+          console.warn("Load failed", e);
+        }
+      }
+
+      function uid() {
+        return "m-" + Math.random().toString(36).slice(2, 11);
+      }
+
+      function persist() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          showStatus("Gespeichert.", true);
+        } catch (e) {
+          showStatus("Speichern nicht möglich (Speicher voll?).", false);
+        }
+      }
+
+      function scheduleSave() {
+        clearTimeout(saveTimer);
+        saveTimer = setTimeout(persist, 400);
+      }
+
+      function syncForm() {
+        el.projektname.value = state.projektname;
+        el.start.value = state.start;
+        el.ende.value = state.ende;
+        el.notizen.value = state.notizen;
+      }
+
+      function renderMilestones() {
+        el.list.innerHTML = "";
+        el.hint.hidden = state.meilensteine.length > 0;
+
+        state.meilensteine.forEach(function (m) {
+          const row = document.createElement("div");
+          row.className = "milestone-row";
+          row.setAttribute("role", "listitem");
+
+          const fields = document.createElement("div");
+          fields.className = "milestone-fields";
+
+          const f1 = document.createElement("div");
+          f1.className = "field";
+          f1.style.marginBottom = "0";
+          const l1 = document.createElement("label");
+          l1.textContent = "Bezeichnung";
+          l1.setAttribute("for", "ms-b-" + m.id);
+          const i1 = document.createElement("input");
+          i1.type = "text";
+          i1.id = "ms-b-" + m.id;
+          i1.value = m.bezeichnung;
+          i1.placeholder = "z. B. Kick-off, Go-live";
+          i1.addEventListener("input", function () {
+            m.bezeichnung = i1.value;
+            scheduleSave();
+          });
+          f1.appendChild(l1);
+          f1.appendChild(i1);
+
+          const f2 = document.createElement("div");
+          f2.className = "field";
+          f2.style.marginBottom = "0";
+          const l2 = document.createElement("label");
+          l2.textContent = "Datum";
+          l2.setAttribute("for", "ms-d-" + m.id);
+          const i2 = document.createElement("input");
+          i2.type = "date";
+          i2.id = "ms-d-" + m.id;
+          i2.value = m.datum;
+          i2.addEventListener("change", function () {
+            m.datum = i2.value;
+            scheduleSave();
+          });
+          f2.appendChild(l2);
+          f2.appendChild(i2);
+
+          fields.appendChild(f1);
+          fields.appendChild(f2);
+
+          const remove = document.createElement("button");
+          remove.type = "button";
+          remove.className = "btn btn-danger";
+          remove.setAttribute("aria-label", "Meilenstein entfernen");
+          remove.textContent = "Entfernen";
+          remove.addEventListener("click", function () {
+            state.meilensteine = state.meilensteine.filter(function (x) {
+              return x.id !== m.id;
+            });
+            renderMilestones();
+            scheduleSave();
+          });
+
+          row.appendChild(fields);
+          row.appendChild(remove);
+          el.list.appendChild(row);
+        });
+      }
+
+      function addMilestone() {
+        state.meilensteine.push({ id: uid(), bezeichnung: "", datum: "" });
+        renderMilestones();
+        scheduleSave();
+        var inputs = el.list.querySelectorAll('input[type="text"]');
+        var last = inputs[inputs.length - 1];
+        if (last) last.focus();
+      }
+
+      el.projektname.addEventListener("input", function () {
+        state.projektname = el.projektname.value;
+        scheduleSave();
+      });
+      el.start.addEventListener("change", function () {
+        state.start = el.start.value;
+        scheduleSave();
+      });
+      el.ende.addEventListener("change", function () {
+        state.ende = el.ende.value;
+        scheduleSave();
+      });
+      el.notizen.addEventListener("input", function () {
+        state.notizen = el.notizen.value;
+        scheduleSave();
+      });
+
+      el.addBtn.addEventListener("click", addMilestone);
+
+      el.exportBtn.addEventListener("click", function () {
+        const payload = {
+          version: 1,
+          exportedAt: new Date().toISOString(),
+          projektname: state.projektname,
+          start: state.start,
+          ende: state.ende,
+          notizen: state.notizen,
+          meilensteine: state.meilensteine.map(function (m) {
+            return { bezeichnung: m.bezeichnung, datum: m.datum };
+          }),
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], {
+          type: "application/json;charset=utf-8",
+        });
+        const a = document.createElement("a");
+        const name =
+          (state.projektname || "eckdaten").replace(/[^\w\u00C0-\u024f\-]+/gi, "_").slice(0, 48) ||
+          "eckdaten";
+        a.href = URL.createObjectURL(blob);
+        a.download = name + "-eckdaten.json";
+        a.click();
+        URL.revokeObjectURL(a.href);
+        showStatus("Export heruntergeladen.", true);
+      });
+
+      el.fileImport.addEventListener("change", function () {
+        const file = el.fileImport.files && el.fileImport.files[0];
+        el.fileImport.value = "";
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function () {
+          try {
+            const parsed = JSON.parse(reader.result);
+            if (!parsed || typeof parsed !== "object") throw new Error("Ungültig");
+            state.projektname = String(parsed.projektname || "");
+            state.start = String(parsed.start || "");
+            state.ende = String(parsed.ende || "");
+            state.notizen = String(parsed.notizen || "");
+            const ms = parsed.meilensteine;
+            state.meilensteine = Array.isArray(ms)
+              ? ms.map(function (m) {
+                  return {
+                    id: uid(),
+                    bezeichnung: String((m && m.bezeichnung) || ""),
+                    datum: String((m && m.datum) || ""),
+                  };
+                })
+              : [];
+            syncForm();
+            renderMilestones();
+            persist();
+            showStatus("Import erfolgreich.", true);
+          } catch (e) {
+            showStatus("Import fehlgeschlagen: ungültige Datei.", false);
+          }
+        };
+        reader.readAsText(file, "UTF-8");
+      });
+
+      load();
+      syncForm();
+      renderMilestones();
+    })();
+  </script>
+</body>
+</html>
